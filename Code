@@ -1,0 +1,91 @@
+// ----- SERVO SETUP -----
+Servo servohori;   // Horizontal servo
+Servo servoverti;  // Vertical servo
+
+int servoh = 90;   // Start from center
+int servov = 90;
+
+int servohLimitHigh = 180;
+int servohLimitLow = 10;
+
+int servovLimitHigh = 180;
+int servovLimitLow = 10;
+
+// ----- LDR PINS (CORRECTED) -----
+int ldrtopr = A1;  // Top right
+int ldrtopl = A2;  // Top left
+int ldrbotr = A0;  // Bottom right
+int ldrbotl = A3;  // Bottom left
+
+// ----- THRESHOLD -----
+int threshold = 50;
+
+void setup()
+{
+  servohori.attach(10);
+  servoverti.attach(9);
+
+  servohori.write(servoh);
+  servoverti.write(servov);
+
+  Serial.begin(9600); // for debugging
+}
+
+void loop()
+{
+  // ----- READ LDR VALUES -----
+  int topl = analogRead(ldrtopl);
+  int topr = analogRead(ldrtopr);
+  int botl = analogRead(ldrbotl);
+  int botr = analogRead(ldrbotr);
+
+  // ----- DEBUG (OPTIONAL) -----
+  Serial.print(topl); Serial.print(" ");
+  Serial.print(topr); Serial.print(" ");
+  Serial.print(botl); Serial.print(" ");
+  Serial.println(botr);
+
+  // ----- AVERAGES -----
+  int avgtop = (topl + topr) / 2;
+  int avgbot = (botl + botr) / 2;
+  int avgleft = (topl + botl) / 2;
+  int avgright = (topr + botr) / 2;
+
+  // =========================
+  // VERTICAL MOVEMENT
+  // =========================
+  if (abs(avgtop - avgbot) > threshold)
+  {
+    if (avgtop < avgbot)
+    {
+      servov--;   // move down
+    }
+    else
+    {
+      servov++;   // move up
+    }
+
+    servov = constrain(servov, servovLimitLow, servovLimitHigh);
+    servoverti.write(servov);
+  }
+
+  // =========================
+  // HORIZONTAL MOVEMENT
+  // =========================
+  if (abs(avgleft - avgright) > threshold)
+  {
+    if (avgleft > avgright)
+    {
+      servoh--;   // move left
+    }
+    else
+    {
+      servoh++;   // move right
+    }
+
+    servoh = constrain(servoh, servohLimitLow, servohLimitHigh);
+    servohori.write(servoh);
+  }
+
+  delay(50); // stability delay
+}
